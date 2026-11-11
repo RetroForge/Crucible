@@ -1,0 +1,46 @@
+{
+  "java": "/usr/lib/jvm/java-8-openjdk-amd64/bin/java",
+  "server_sha256": "7656a877162f0043be23a8fae1e613898547091296fb0d569b58156265afda1d",
+  "mods": [],
+  "mod_sha256": {},
+  "passed": true,
+  "status": {
+    "description": "A Minecraft Server",
+    "players": {
+      "max": 20,
+      "online": 0
+    },
+    "version": {
+      "name": "1.7.10",
+      "protocol": 5
+    },
+    "modinfo": {
+      "type": "FML",
+      "modList": [
+        {
+          "modid": "mcp",
+          "version": "9.05"
+        },
+        {
+          "modid": "Crucible",
+          "version": "1.7.10-build-java21-cruciblegradle-9357af00"
+        },
+        {
+          "modid": "FML",
+          "version": "7.10.99.99"
+        },
+        {
+          "modid": "Forge",
+          "version": "10.13.4.1614"
+        }
+      ]
+    }
+  },
+  "active_mods": [
+    "Crucible",
+    "FML",
+    "Forge",
+    "mcp"
+  ],
+  "exit_code": 0
+}

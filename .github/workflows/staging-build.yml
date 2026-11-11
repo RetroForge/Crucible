@@ -18,20 +18,20 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Set up JDK 8
+    - name: Set up JDK 21
       uses: actions/setup-java@v5
       with:
-        java-version: '8'
+        java-version: '21'
         distribution: 'temurin'
 
     - name: Show Gradle version
       run: ./gradlew --version
 
     - name: Setup Crucible
-      run: ./gradlew cleanCache clean setupCrucible --refresh-dependencies
+      run: ./gradlew cleanCache clean setupServer --refresh-dependencies
 
     - name: Build Crucible distribution packages
-      run: ./gradlew buildPackages
+      run: ./gradlew buildPackages packageLibraries
 
     - name: Get commit count
       id: commit_count
@@ -65,3 +65,5 @@ jobs:
         files: |
           build/distributions/*
           java9args.txt
+          java8args.txt
+          java21args.txt

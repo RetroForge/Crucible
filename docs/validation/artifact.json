@@ -1,0 +1,10 @@
+{
+  "jar": "/root/tmp/Crucible/build/distributions/Crucible-1.7.10-build-java21-cruciblegradle-9357af00-server.jar",
+  "sha256": "7656a877162f0043be23a8fae1e613898547091296fb0d569b58156265afda1d",
+  "class_versions": {
+    "52": 2175,
+    "49": 1164,
+    "50": 1686
+  },
+  "libraries": 74
+}

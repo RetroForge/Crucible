@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Start a disposable server, query its status, and shut it down cleanly."""
 import argparse
+import hashlib
 import json
 import queue
 import shutil
@@ -59,6 +60,8 @@ def main():
     parser.add_argument('--directory', required=True, type=Path, help='New disposable server directory')
     parser.add_argument('--libraries', type=Path, help='Extracted libraries directory from packageLibraries')
     parser.add_argument('--mods', type=Path)
+    parser.add_argument('--plugin', type=Path, help='CrucibleSmoke Bukkit test plugin jar')
+    parser.add_argument('--expect-mod', action='append', default=[], help='Required active Forge mod ID')
     parser.add_argument('--port', type=int, default=25585)
     parser.add_argument('--timeout', type=int, default=300)
     parser.add_argument('--accept-eula', action='store_true', required=True)
@@ -73,6 +76,9 @@ def main():
     (directory / 'mods').mkdir()
     for mod in mods:
         shutil.copy2(mod, directory / 'mods' / mod.name)
+    if args.plugin:
+        (directory / 'plugins').mkdir()
+        shutil.copy2(args.plugin.resolve(), directory / 'plugins' / 'CrucibleSmoke.jar')
     (directory / 'eula.txt').write_text('eula=true\n')
     (directory / 'server.properties').write_text(
         f'server-ip=127.0.0.1\nserver-port={args.port}\nonline-mode=false\n'
@@ -95,7 +101,13 @@ def main():
 
     reader = threading.Thread(target=read_output, daemon=True)
     reader.start()
-    result = {'java': str(args.java), 'mods': [m.name for m in mods], 'passed': False}
+    result = {
+        'java': str(args.java),
+        'server_sha256': hashlib.sha256((directory / 'server.jar').read_bytes()).hexdigest(),
+        'mods': [m.name for m in mods],
+        'mod_sha256': {m.name: hashlib.sha256(m.read_bytes()).hexdigest() for m in mods},
+        'passed': False,
+    }
     try:
         deadline = time.monotonic() + args.timeout
         while time.monotonic() < deadline:
@@ -119,6 +131,22 @@ def main():
         console = (directory / 'console.log').read_text()
         if exit_code != 0 or 'Stopping server' not in console:
             raise RuntimeError(f'Unclean shutdown: {exit_code}')
+        if args.plugin:
+            if not any('[CrucibleSmoke]' in line and 'Bukkit API ready:' in line
+                       for line in console.splitlines()):
+                raise RuntimeError('Bukkit test plugin did not enable')
+            active_line = next((line for line in console.splitlines()
+                                if '[CrucibleSmoke]' in line and 'Active Forge mods:' in line), '')
+            active = active_line.split('Active Forge mods: ', 1)[-1].strip().split(',')
+            result['active_mods'] = active
+            status_mods = {mod['modid'] for mod in result['status'].get('modinfo', {}).get('modList', [])}
+            if not set(args.expect_mod).issubset(status_mods):
+                raise RuntimeError('Required mods missing from Minecraft status response')
+            missing = set(args.expect_mod) - set(active)
+            if missing:
+                raise RuntimeError('Missing active Forge mods: ' + ','.join(sorted(missing)))
+        elif args.expect_mod:
+            raise RuntimeError('--expect-mod requires --plugin')
         if 'Crucible' not in console or 'Saving chunks' not in console:
             raise RuntimeError('Missing server identity or world-save evidence')
         result['exit_code'] = exit_code

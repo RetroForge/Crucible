@@ -1,0 +1,4 @@
+name: CrucibleSmoke
+main: smoke.CrucibleSmoke
+version: '1.0'
+load: POSTWORLD

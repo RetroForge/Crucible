@@ -17,13 +17,14 @@ Advantages over Thermos:
 + Performance improvements
 + Updated libraries for newer plugin support
 * Implemented TimingsV2
-* Java 8–21 supported (using an integrated version of [lwjgl3ify](https://github.com/GTNewHorizons/lwjgl3ify))
+* Java 8 supported; Java 21 supported with [lwjgl3ify](https://github.com/GTNewHorizons/lwjgl3ify) in `mods/` and the Java 21 launch arguments
 + Backported Bukkit APIs (With some APIs requiring the companion mod [NecroTempus](https://github.com/CrucibleMC/NecroTempus))
 + You can see more changes in the [releases](https://github.com/CrucibleMC/Crucible/releases) changelog.
 
 ## Build Requirements
-* Java 8 JDK
-* `JAVA_HOME` defined on your OS
+* Java 21 or newer JDK (the wrapper uses Gradle 9.9.1)
+* `JAVA_HOME` points to that JDK. Java 8 and Java 17 are not required to build.
+* The server artifact still targets Java 8; building and running use separate Java requirements.
 
 ## Setup the Workspace
 * Checkout project
@@ -33,12 +34,54 @@ Advantages over Thermos:
   * To create the workspace just run the command: `./gradlew setupCrucible`
   * To create the patches with the changes made just run: `./gradlew genPatches`
 * Building
-  * Before you can build you must first setup the workspace!
-  * To build the distribution packages run the command: `./gradlew buildPackages`
+  * For a server build, prepare sources with `./gradlew setupServer` (no client assets or natives).
+  * Run setup and packaging as separate Gradle invocations; setup generates the subproject build scripts.
+  * To build the distribution packages run the command: `./gradlew buildPackages packageLibraries`
   * The distribution package will be in `build/distributions`
 * Updating sources
   * Update sources: `git pull origin master`
   * Recreate the workspace: `./gradlew clean setupCrucible`
+
+## Running the server
+
+Extract `build/distributions/libraries.zip` into the server directory and copy
+`build/distributions/*-server.jar` there. Place your mod jars in that directory's
+`mods/` folder. Java 21 requires lwjgl3ify; the supplied lwjgl3ify 3.1.0, UniMixins
+0.3.2, GTNHLib 0.12.1, and Hodgepodge 2.8.1 were tested together. Java 8 also
+runs with an empty mods folder. Accept the Minecraft EULA in `eula.txt` before starting.
+
+From the server directory, use the launcher from this checkout:
+
+```sh
+JAVA_HOME=/path/to/jdk8 /path/to/Crucible/scripts/start-server ./Crucible-server.jar
+JAVA_HOME=/path/to/jdk21 /path/to/Crucible/scripts/start-server ./Crucible-server.jar
+```
+
+The launcher selects `java8args.txt` or `java21args.txt`. For Java 21 you can also
+run `java @/path/to/Crucible/java21args.txt -jar Crucible-server.jar nogui`.
+Java 8 does not support `@argument` files; the launcher reads its arguments for you.
+The JVM flags are one argument per line; adjust heap sizes in those files as needed.
+
+The build tooling lives in `CrucibleGradle/`, a vendored local fork of
+[anatawa12/ForgeGradle-1.2](https://github.com/anatawa12/ForgeGradle-1.2), containing
+the former `buildSrc` sources. Gradle loads it through `pluginManagement.includeBuild`;
+no separately published plugin, local Maven installation, or older JDK is needed.
+
+For a disposable server check with a real protocol status query and clean shutdown:
+
+```sh
+python3 scripts/smoke-server.py --jar build/distributions/Crucible-server.jar \
+  --java /path/to/jdk21/bin/java --directory /tmp/crucible-smoke \
+  --libraries /path/to/extracted/libraries --mods /path/to/mods --accept-eula
+```
+
+To also validate Bukkit and active mod IDs, first run
+`scripts/build-smoke-plugin /path/to/server.jar build/smoke-plugin` with your build
+JDK, then pass `--plugin build/smoke-plugin/CrucibleSmoke.jar` and one
+`--expect-mod <id>` argument for each required mod to the smoke check.
+
+The check keeps console logs, its generated world, and `result.json` in the new
+directory. Omit `--mods` for a server without external mods.
 
 ## Useful links
 + [Crucible Documentation](https://cruciblemc.github.io/docs/) - Place for everything about crucible.
