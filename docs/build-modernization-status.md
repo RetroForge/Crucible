@@ -1,5 +1,8 @@
 # Build modernization and verification
 
+This report describes the parent `build/java21-cruciblegradle` branch.
+For the Java 21 target branch, see [java21only.md](java21only.md).
+
 Validation date: 2026-11-11. Server source commit: `9357af00`.
 
 ## Implemented

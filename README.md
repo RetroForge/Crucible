@@ -17,14 +17,14 @@ Advantages over Thermos:
 + Performance improvements
 + Updated libraries for newer plugin support
 * Implemented TimingsV2
-* Java 8 supported; Java 21 supported with [lwjgl3ify](https://github.com/GTNewHorizons/lwjgl3ify) in `mods/` and the Java 21 launch arguments
+* Java 21 required on this branch, with [lwjgl3ify](https://github.com/GTNewHorizons/lwjgl3ify) in `mods/` and the Java 21 launch arguments
 + Backported Bukkit APIs (With some APIs requiring the companion mod [NecroTempus](https://github.com/CrucibleMC/NecroTempus))
 + You can see more changes in the [releases](https://github.com/CrucibleMC/Crucible/releases) changelog.
 
 ## Build Requirements
 * Java 21 or newer JDK (the wrapper uses Gradle 9.9.1)
 * `JAVA_HOME` points to that JDK. Java 8 and Java 17 are not required to build.
-* The server artifact still targets Java 8; building and running use separate Java requirements.
+* The `java21only` branch targets Java 21 for both build tooling and compiled server code. Java 8 cannot run its server artifact.
 
 ## Setup the Workspace
 * Checkout project
@@ -47,19 +47,16 @@ Advantages over Thermos:
 Extract `build/distributions/libraries.zip` into the server directory and copy
 `build/distributions/*-server.jar` there. Place your mod jars in that directory's
 `mods/` folder. Java 21 requires lwjgl3ify; the supplied lwjgl3ify 3.1.0, UniMixins
-0.3.2, GTNHLib 0.12.1, and Hodgepodge 2.8.1 were tested together. Java 8 also
-runs with an empty mods folder. Accept the Minecraft EULA in `eula.txt` before starting.
+0.3.2, GTNHLib 0.12.1, and Hodgepodge 2.8.1 are the supported test configuration. Accept the Minecraft EULA in `eula.txt` before starting.
 
 From the server directory, use the launcher from this checkout:
 
 ```sh
-JAVA_HOME=/path/to/jdk8 /path/to/Crucible/scripts/start-server ./Crucible-server.jar
 JAVA_HOME=/path/to/jdk21 /path/to/Crucible/scripts/start-server ./Crucible-server.jar
 ```
 
-The launcher selects `java8args.txt` or `java21args.txt`. For Java 21 you can also
+Use `java21args.txt` on this branch. You can also
 run `java @/path/to/Crucible/java21args.txt -jar Crucible-server.jar nogui`.
-Java 8 does not support `@argument` files; the launcher reads its arguments for you.
 The JVM flags are one argument per line; adjust heap sizes in those files as needed.
 
 The build tooling lives in `CrucibleGradle/`, a vendored local fork of
