@@ -1,0 +1,11 @@
+{
+  "release": 8,
+  "classes": {
+    "52": 2175,
+    "49": 1164,
+    "50": 1686
+  },
+  "crucible_classes": 94,
+  "generated_script_unchanged": true,
+  "generated_script_sha256": "b4816bbf220019adb3c5a815595ce058cfaf0275dc2e210f91f676657de80b8a"
+}

@@ -1,0 +1,17 @@
+{
+  "default_release": 21,
+  "server_jar": "Crucible-1.7.10-java21only-66e4cd8f-server.jar",
+  "sha256": "95988208bfb77cbc1d2805678d8d94094f727e69823e076b13bb95bf7595e5f9",
+  "class_versions": {
+    "65": 2145,
+    "49": 1164,
+    "50": 1686
+  },
+  "plugin_tests": 23,
+  "plugin_validation": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "plugin_merge_commit": "4329d62",
+  "server_source_commit": "66e4cd8f"
+}

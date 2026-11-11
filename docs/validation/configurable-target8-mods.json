@@ -1,0 +1,116 @@
+{
+  "java": "/usr/lib/jvm/java-8-openjdk-amd64/bin/java",
+  "server_sha256": "59a34b3dec503f34724f3a6eb7af2bedb3c45c601fdb1baea8f8024efe52a151",
+  "mods": [
+    "+unimixins-all-1.7.10-0.3.2.jar",
+    "gtnhlib-0.12.1.jar",
+    "hodgepodge-2.8.1.jar",
+    "lwjgl3ify-3.1.0.jar"
+  ],
+  "mod_sha256": {
+    "+unimixins-all-1.7.10-0.3.2.jar": "2687b776c8503e0b60cd8413cf70eaabb836c19f9fc726280ef61d6612257034",
+    "gtnhlib-0.12.1.jar": "146d6deb8f54651341e8ee247b1f400ecbc59569b8467e3aad983b057556ea34",
+    "hodgepodge-2.8.1.jar": "ac2cdd985cdd99be488abfe530fed6cf2e5b59f0ecfcc3bba1e91538a6489001",
+    "lwjgl3ify-3.1.0.jar": "ca1b5a8cbc2312189b722e0352f7eea22247ac8bfc639bdd5de3313071baf0c1"
+  },
+  "passed": true,
+  "status": {
+    "description": "A Minecraft Server",
+    "players": {
+      "max": 20,
+      "online": 0
+    },
+    "version": {
+      "name": "1.7.10",
+      "protocol": 5
+    },
+    "modinfo": {
+      "type": "FML",
+      "modList": [
+        {
+          "modid": "mcp",
+          "version": "9.05"
+        },
+        {
+          "modid": "Crucible",
+          "version": "1.7.10-java21only-66e4cd8f"
+        },
+        {
+          "modid": "FML",
+          "version": "7.10.99.99"
+        },
+        {
+          "modid": "Forge",
+          "version": "10.13.4.1614"
+        },
+        {
+          "modid": "GTNHLib Core",
+          "version": "0.12.1"
+        },
+        {
+          "modid": "unimixins",
+          "version": "0.3.2"
+        },
+        {
+          "modid": "unimixins-mixin",
+          "version": "0.3.2"
+        },
+        {
+          "modid": "unimixins-compat",
+          "version": "0.3.2"
+        },
+        {
+          "modid": "mixingasm",
+          "version": "0.3"
+        },
+        {
+          "modid": "spongemixins",
+          "version": "2.0.1"
+        },
+        {
+          "modid": "mixinbooterlegacy",
+          "version": "1.2.1"
+        },
+        {
+          "modid": "gtnhmixins",
+          "version": "2.2.0"
+        },
+        {
+          "modid": "mixinextras",
+          "version": "0.3.2"
+        },
+        {
+          "modid": "gtnhlib",
+          "version": "0.12.1"
+        },
+        {
+          "modid": "hodgepodge",
+          "version": "2.8.1"
+        },
+        {
+          "modid": "lwjgl3ify",
+          "version": "3.1.0"
+        }
+      ]
+    }
+  },
+  "active_mods": [
+    "Crucible",
+    "FML",
+    "Forge",
+    "GTNHLib Core",
+    "gtnhlib",
+    "gtnhmixins",
+    "hodgepodge",
+    "lwjgl3ify",
+    "mcp",
+    "mixinbooterlegacy",
+    "mixinextras",
+    "mixingasm",
+    "spongemixins",
+    "unimixins",
+    "unimixins-compat",
+    "unimixins-mixin"
+  ],
+  "exit_code": 0
+}
