@@ -3,32 +3,15 @@ import org.gradle.api.tasks.bundling.Zip
 import org.gradle.api.publish.maven.MavenPublication
 import io.github.cruciblemc.forgegradle.tasks.DelayedJar
 import org.gradle.api.artifacts.ModuleVersionIdentifier
-import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 
 plugins {
     base
     id("maven-publish")
     id("java-library")
-    id("crucible") // Assuming this is a custom plugin still available
+    id("crucible")
 }
 
-buildscript {
-    repositories {
-        mavenCentral()
-        // mavenLocal() // for testing plugin pre release
-        maven {
-            name = "juanmuscaria"
-            url = uri("https://github.com/juanmuscaria/maven/raw/master")
-        }
-        maven {
-            name = "forge"
-            url = uri("https://maven.minecraftforge.net/")
-        }
-    }
-    dependencies {
-        classpath("com.anatawa12.forge:ForgeGradle:1.2-1.1.0")
-    }
-}
 
 repositories {
     maven {
@@ -79,7 +62,7 @@ group = "io.github.cruciblemc"
 
 val crucibleVersion = "5.4" // TODO: Not hardcode
 version = if (gitInfo("branch") != "master") {
-    "${extra["mcVersion"]}-${gitInfo("branch")}-${gitInfo("hash")}"
+    "${extra["mcVersion"]}-${gitInfo("branch").replace('/', '-')}-${gitInfo("hash")}"
 } else {
     "${extra["mcVersion"]}-$crucibleVersion"
 }
@@ -114,6 +97,8 @@ dependencies {
     "libraries"("com.sun.xml.bind:jaxb-impl:3.0.2")
     "libraries"("org.openjdk.nashorn:nashorn-core:15.4")
     "libraries"("it.unimi.dsi:fastutil:8.5.18")
+
+    "libraries"("org.glavo:pack200:0.3.0")
 
     // Other libs
     "libraries"("commons-cli:commons-cli:1.3@jar")
@@ -157,6 +142,7 @@ dependencies {
 
 tasks.register<Jar>("packageJavadoc") {
     dependsOn(":eclipse:cauldron:javadoc")
+    from(project(":eclipse:cauldron").layout.buildDirectory.dir("docs/javadoc"))
     archiveClassifier.set("javadoc")
     destinationDirectory.set(layout.buildDirectory.dir("libs"))
 }
@@ -217,28 +203,34 @@ tasks.named<DelayedJar>("packageServer").configure {
     }
 }
 
-tasks.register<Zip>("packageLibraries") {
-    archiveFileName.set("libraries.zip")
-    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
-
-    outputs.upToDateWhen { false }
-
-    // Laid out exactly like generateClasspath(), because that is what reads it back: the server
-    // jar's own Class-Path resolves every library at
-    // libraries/<group as path>/<name>/<version>/<name>-<version>.jar, relative to the server
-    // directory. A flat archive resolves none of them, so the offline case this task exists to
-    // cover ends with the server on an empty classpath, dying on the first class a library owns.
-    configurations["libraries"].resolvedConfiguration.resolvedArtifacts.forEach { art ->
-        val id = art.moduleVersion.id
-        from(art.file) {
-            into("libraries/${id.group.replace('.', '/')}/${id.name}/${id.version}")
-            // A published file name can carry a classifier; the Class-Path entry never does.
-            rename { "${id.name}-${id.version}.jar" }
+val runtimeLibrariesDirectory = layout.buildDirectory.dir("runtime-libraries")
+val prepareLibraries = tasks.register("prepareLibraries") {
+    inputs.files(libraries)
+    outputs.dir(runtimeLibrariesDirectory)
+    doLast {
+        val directory = runtimeLibrariesDirectory.get().asFile
+        directory.deleteRecursively()
+        configurations["libraries"].resolvedConfiguration.resolvedArtifacts.forEach { artifact ->
+            val id = artifact.moduleVersion.id
+            val target = directory.resolve(
+                "libraries/${id.group.replace('.', '/')}/${id.name}/${id.version}/${id.name}-${id.version}.jar")
+            target.parentFile.mkdirs()
+            artifact.file.copyTo(target, overwrite = true)
+            val digest = MessageDigest.getInstance("MD5").digest(target.readBytes())
+            target.resolveSibling("${target.name}.md5").writeText(
+                digest.joinToString("") { "%02x".format(it.toInt() and 0xff) })
         }
     }
+}
 
+tasks.register<Zip>("packageLibraries") {
+    dependsOn(prepareLibraries)
+    mustRunAfter("cleanPackages")
+    archiveFileName.set("libraries.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    from(runtimeLibrariesDirectory)
     group = "crucible"
-    description = "Package all necessary libraries to run Crucible, in case the server cannot download them at runtime"
+    description = "Package runtime libraries and checksums for an offline first launch"
 }
 
 publishing {
@@ -251,7 +243,7 @@ publishing {
     repositories {
         maven {
             name = "filesystem"
-            url = uri("${buildDir}/repo")
+            url = uri(layout.buildDirectory.dir("repo"))
         }
     }
 }
@@ -278,14 +270,9 @@ fun gitInfo(key: String): String {
     return cache[key] as String
 }
 
-fun runGit(vararg args: String): String {
-    val stdout = ByteArrayOutputStream()
-    project.exec {
-        commandLine("git", *args)
-        standardOutput = stdout
-    }
-    return stdout.toString().trim()
-}
+fun runGit(vararg args: String): String = providers.exec {
+    commandLine("git", *args)
+}.standardOutput.asText.get().trim()
 
 fun isDeferred(id: ModuleVersionIdentifier): Boolean =
     deferredLibraries.containsKey("${id.group}:${id.name}")

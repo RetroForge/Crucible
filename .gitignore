@@ -45,3 +45,7 @@ hs_err_pid*
 /Sourcetrail/
 /bin/
 /workspace/
+
+# Python tooling
+__pycache__/
+*.pyc

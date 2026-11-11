@@ -1,4 +1,20 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        maven { url = uri("https://maven.minecraftforge.net/") }
+        gradlePluginPortal()
+    }
+    includeBuild("CrucibleGradle")
+}
+
 rootProject.name = 'Crucible'
 
-include ':eclipse:cauldron'
-include ':eclipse:Clean'
+// Gradle 9 requires included project directories to exist, including on a fresh checkout.
+['cauldron', 'Clean'].each { name ->
+    file("eclipse/$name").mkdirs()
+    include(":eclipse:$name")
+}
+
+if (JavaVersion.current() < JavaVersion.VERSION_21) {
+    throw new GradleException('Building Crucible requires JDK 21 or newer; the server still runs on Java 8.')
+}
