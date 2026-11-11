@@ -37,6 +37,7 @@ repositories {
 }
 
 configure<io.github.cruciblemc.forgegradle.DevExtension> {
+    javaRelease = 21 // Set to 8 for Java 8-compatible server bytecode.
     version = "1.7.10"
     mcpVersion = "9.08"
     mainClass = "cpw.mods.fml.relauncher.ServerLaunchWrapper"

@@ -17,14 +17,18 @@ Advantages over Thermos:
 + Performance improvements
 + Updated libraries for newer plugin support
 * Implemented TimingsV2
-* Java 21 required on this branch, with [lwjgl3ify](https://github.com/GTNewHorizons/lwjgl3ify) in `mods/` and the Java 21 launch arguments
+* Java 21 is the default target on this branch; Java 8 is selectable. Java 21 runs with [lwjgl3ify](https://github.com/GTNewHorizons/lwjgl3ify) in `mods/` and the Java 21 launch arguments
 + Backported Bukkit APIs (With some APIs requiring the companion mod [NecroTempus](https://github.com/CrucibleMC/NecroTempus))
 + You can see more changes in the [releases](https://github.com/CrucibleMC/Crucible/releases) changelog.
 
 ## Build Requirements
 * Java 21 or newer JDK (the wrapper uses Gradle 9.9.1)
 * `JAVA_HOME` points to that JDK. Java 8 and Java 17 are not required to build.
-* The `java21only` branch targets Java 21 for both build tooling and compiled server code. Java 8 cannot run its server artifact.
+* Build tooling targets Java 21. Set `javaRelease = 8` or `21` in the
+  `configure<io.github.cruciblemc.forgegradle.DevExtension>` block of
+  `build.gradle.kts` to choose the server bytecode target. This branch selects 21.
+  Target 8 can run on Java 8; target 21 requires Java 21. Changing the setting
+  does not require workspace regeneration. No `-P` option is needed.
 
 ## Setup the Workspace
 * Checkout project
@@ -55,7 +59,8 @@ From the server directory, use the launcher from this checkout:
 JAVA_HOME=/path/to/jdk21 /path/to/Crucible/scripts/start-server ./Crucible-server.jar
 ```
 
-Use `java21args.txt` on this branch. You can also
+The launcher chooses `java8args.txt` or `java21args.txt` for the runtime.
+Use Java 21 for target 21. On Java 21 you can also
 run `java @/path/to/Crucible/java21args.txt -jar Crucible-server.jar nogui`.
 The JVM flags are one argument per line; adjust heap sizes in those files as needed.
 

@@ -16,5 +16,5 @@ rootProject.name = 'Crucible'
 }
 
 if (JavaVersion.current() < JavaVersion.VERSION_21) {
-    throw new GradleException('Building Crucible requires JDK 21 or newer; this branch also targets Java 21 for the server.')
+    throw new GradleException('Building Crucible requires JDK 21 or newer; configure the server target with minecraft.javaRelease.')
 }

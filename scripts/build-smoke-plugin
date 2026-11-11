@@ -4,7 +4,7 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 server_jar=${1:?Usage: build-smoke-plugin server.jar output-directory}
 output=${2:?Usage: build-smoke-plugin server.jar output-directory}
 mkdir -p "$output/classes"
-"${JAVA_HOME:+$JAVA_HOME/bin/}javac" --release 21 -classpath "$server_jar" \
+"${JAVA_HOME:+$JAVA_HOME/bin/}javac" --release 8 -classpath "$server_jar" \
   -d "$output/classes" "$root/tests/server-plugin/CrucibleSmoke.java"
 "${JAVA_HOME:+$JAVA_HOME/bin/}jar" cf "$output/CrucibleSmoke.jar" \
   -C "$output/classes" . -C "$root/tests/server-plugin" plugin.yml
