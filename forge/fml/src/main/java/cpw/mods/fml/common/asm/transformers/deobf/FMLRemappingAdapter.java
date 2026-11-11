@@ -16,13 +16,13 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.commons.Remapper;
-import org.objectweb.asm.commons.RemappingClassAdapter;
-import org.objectweb.asm.commons.RemappingMethodAdapter;
+import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.MethodRemapper;
 
-public class FMLRemappingAdapter extends RemappingClassAdapter {
+public class FMLRemappingAdapter extends ClassRemapper {
     public FMLRemappingAdapter(ClassVisitor cv)
     {
-        super(cv, FMLDeobfuscatingRemapper.INSTANCE);
+        super(Opcodes.ASM9, cv, FMLDeobfuscatingRemapper.INSTANCE);
     }
 
     @Override
@@ -37,17 +37,17 @@ public class FMLRemappingAdapter extends RemappingClassAdapter {
     }
 
     @Override
-    protected MethodVisitor createRemappingMethodAdapter(int access, String newDesc, MethodVisitor mv)
+    protected MethodVisitor createMethodRemapper(MethodVisitor mv)
     {
-        return new StaticFixingMethodVisitor(access, newDesc, mv, remapper);
+        return new StaticFixingMethodVisitor(mv, remapper);
     }
 
-    private static class StaticFixingMethodVisitor extends RemappingMethodAdapter
+    private static class StaticFixingMethodVisitor extends MethodRemapper
     {
 
-        public StaticFixingMethodVisitor(int access, String desc, MethodVisitor mv, Remapper remapper)
+        public StaticFixingMethodVisitor(MethodVisitor mv, Remapper remapper)
         {
-            super(access, desc, mv, remapper);
+            super(Opcodes.ASM9, mv, remapper);
         }
 
         @Override
