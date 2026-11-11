@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Run from the server directory; libraries and mods live beside the server jar.
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+java_bin=${JAVA_HOME:+$JAVA_HOME/bin/}java
+java_bin=${JAVA_BIN:-$java_bin}
+jar=${1:?Usage: start-server /path/to/Crucible-server.jar [server arguments]}
+shift
+[[ -f "$jar" ]] || { echo "Server jar does not exist: $jar" >&2; exit 1; }
+version=$("$java_bin" -XshowSettings:properties -version 2>&1 | sed -n 's/^[[:space:]]*java.specification.version = //p')
+args_dir=${CRUCIBLE_ARGS_DIR:-$script_dir/..}
+args=()
+case "$version" in
+  1.8) args_file="$args_dir/java8args.txt" ;;
+  21) args_file="$args_dir/java21args.txt" ;;
+  *) echo "Supported server runtimes are Java 8 and Java 21; found $version" >&2; exit 1 ;;
+esac
+# Java 8 does not support @argument files. Keep one argument per line for both JDKs.
+while IFS= read -r arg || [[ -n "$arg" ]]; do
+  [[ -z "$arg" || "$arg" == \#* ]] || args+=("$arg")
+done < "$args_file"
+exec "$java_bin" "${args[@]}" -jar "$jar" nogui "$@"
